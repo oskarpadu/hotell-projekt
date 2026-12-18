@@ -90,6 +90,18 @@ input[type=checkbox]{width:18px;min-height:18px;margin:0;accent-color:var(--gree
 fieldset{padding:16px;border:1px solid var(--line);border-radius:12px;margin:15px 0}
 #photos img{display:block;width:140px;height:85px;object-fit:cover;border-radius:10px}
 #notice{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#49261f;padding:16px 22px;border-radius:14px;color:#fff;z-index:5;width:max-content;max-width:94%}
+[hidden]{display:none!important}
+.guest-header{margin-top:22px;border-bottom:1px solid var(--line)}
+.guest{padding:14px 0;border-bottom:1px solid var(--line)}
+.guest .bar{min-height:36px}
+.guest .row{margin-bottom:4px}
+.self-guest{color:var(--green);display:flex;align-items:center;gap:7px;margin:6px 0}
+#guestCount{color:var(--green)}
+#limit{color:var(--muted);font-size:.92rem}
+#addGuest:disabled{background:#f3f5f4;color:#526765;border-color:var(--line);cursor:default}
+:is(#reserve,#guests) .check{min-height:42px}
+.guest .danger{min-height:40px;padding-inline:5px}
+@media(max-width:570px){.guest-fields .check{flex-basis:100%;justify-content:flex-start}}
 :focus-visible{outline:3px solid #d88a21;outline-offset:3px}
 @media(max-width:1080px){
  .grid,.results .grid{grid-template-columns:repeat(2,1fr)}

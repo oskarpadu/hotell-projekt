@@ -10,7 +10,8 @@ const day=(add=0,from=new Date())=>{
 const fmt=v=>v.split('-').reverse().join('.');
 const nights=()=>Math.round((Date.parse(q.b)-Date.parse(q.a))/86400000);
 const people=n=>n+(n===1?' külaline':' külalist');
-const defaults=()=>({city:'',a:day(1),b:day(3),count:2,stars:[],services:[]});
+const stay=()=>nights()+(nights()===1?' öö':' ööd');
+const defaults=()=>({city:'',a:day(1),b:day(3),count:1,stars:[],services:[]});
 let db, q=defaults(), userId, owner, booking, draft, filter={}, busy=false;
 try{q=JSON.parse(sessionStorage.getItem('oomaja.otsing'))||q}catch{}
 function read(){
@@ -69,7 +70,7 @@ function search(detail=false){
     ${detail?'':item('pin','Sihtkoht',`<input name="city" placeholder="Linn või hotell" list="cities" value="${esc(q.city)}" maxlength="100"><datalist id="cities">${[...new Set(db.h.filter(publicHotel).map(h=>h.linn))].map(t=>`<option value="${esc(t)}"></option>`).join('')}</datalist>`)}
     ${item('date','Saabumine',`<input required type="date" name="a" min="${day()}" value="${q.a}">`)}
     ${item('date','Lahkumine',`<input required type="date" name="b" min="${day(1,q.a+'T12:00')}" value="${q.b}">`)}
-    ${item('users','Külalised',`<select name="count">${Array.from({length:20},(_,i)=>`<option value="${i+1}" ${i+1===q.count?'selected':''}>${people(i+1)}</option>`).join('')}</select>`)}
+    ${item('users','Külalised',`<select name="count">${Array.from({length:Math.max(20,q.count,...db.h.filter(publicHotel).flatMap(h=>rooms(h).map(capacity)))},(_,i)=>`<option value="${i+1}" ${i+1===q.count?'selected':''}>${people(i+1)}</option>`).join('')}</select>`)}
     <button>${icon('search')}${detail?'Kontrolli':'Otsi'}</button>
   </form>`;
 }
@@ -110,26 +111,73 @@ function detail(h){
   <div class="cols"><section><p>${esc(h.kirj)}</p>${tags(h)}${!h.photos.length?'<p>Näidispilt</p>':''}</section>
   <aside>${h.lah.length?'<h3>Läheduses</h3>'+h.lah.map(([name,m])=>`<div class="bar">${esc(name)} <b>${m} m</b></div>`).join(''):''}</aside></div>
   <h2>Vabad toad</h2>${search(true)}
-  <p>${dates(q.a,q.b)} · ${nights()}  · ${people(q.count)}</p>
+  <p>${dates(q.a,q.b)} · ${stay()} · ${people(q.count)}</p>
   ${[...groups.values()].map(rs=>{const r=rs[0];return `<div class="panel bar"><div><h3>${TU[r.t]}</h3>
   Voodikohti ${r.v}, lisavoodeid ${r.l} · ${r.m.map(esc).join(', ')}</div><div class="row">${rs.length} vaba ${link('broneeri/'+h.id+'/'+r.id,'Broneeri','button')}</div></div>`}).join('')||empty('Selleks ajaks sobivat tuba ei ole. Proovi teisi kuupäevi või külaliste arvu.')}`;
+}
+function guestFields(i){
+  return `<div class="guest">
+    <div class="bar"><b class="guest-number"></b>${btn('dropGuest','Eemalda','','danger')}</div>
+    <div class="row guest-fields">
+      ${field('Eesnimi','first'+i)}${field('Perenimi','last'+i)}
+      <label class="check"><input type="checkbox" name="child${i}">Laps</label>
+    </div>
+    <div class="self-guest" hidden>${icon('tick')} <span></span></div>
+  </div>`;
+}
+function guestSummary(){
+  const children=all('.guest input[type=checkbox]:enabled:checked').length;
+  const adults=q.count-children;
+  return `${adults} ${adults===1?'täiskasvanu':'täiskasvanut'}`+
+    (children?` ja ${children} ${children===1?'laps':'last'}`:'');
+}
+function showGuestName(){
+  const form=$('#reserve');
+  const name=[form.elements.first.value,form.elements.last.value].join(' ').trim();
+  $('.self-guest span').textContent=name||'Kasutame broneerija nime.';
+}
+function updateGuests(){
+  const rows=all('.guest'), max=+$('#guests').dataset.limit;
+  q.count=rows.length;
+  sessionStorage.setItem('oomaja.otsing',JSON.stringify(q));
+  rows.forEach((row,i)=>{
+    const self=i===0&&$('#self').checked;
+    row.querySelector('.guest-number').textContent=`${i+1}. külaline`;
+    const remove=row.querySelector('button');
+    remove.hidden=rows.length===1;
+    remove.setAttribute('aria-label',`Eemalda ${i+1}. külaline`);
+    row.querySelector('.guest-fields').hidden=self;
+    row.querySelector('.self-guest').hidden=!self;
+    row.querySelectorAll('input').forEach((input,j)=>{
+      input.name=['first','last','child'][j]+i;
+      input.disabled=self;
+    });
+  });
+  showGuestName();
+  $('#guestTotal').textContent=guestSummary();
+  $('#guestCount').textContent=people(q.count);
+  $('#addGuest').disabled=q.count>=max;
+  $('#limit').textContent=max===1?'See tuba on ühele inimesele.':`Tuppa mahub kuni ${max} inimest.`;
+  $('#addGuest').hidden=max===1;
 }
 function reserve(h,r){
   if(!r)return empty('See tuba ei ole enam vaba. '+link('hotell/'+h.id,'Vali teine tuba','link'));
   return `${link('hotell/'+h.id,'← Tagasi hotelli juurde','link')}<h1>Broneeringu andmed</h1>
    <form id="reserve" class="cols"><section class="panel"><h3>Broneerija</h3><p>Kasuta proovimiseks väljamõeldud andmeid.</p>
    <div class="row">${field('Eesnimi','first')}${field('Perenimi','last')}</div>${field('E-post','email','','email','required maxlength="100" placeholder="nimi@example.com"')}
-   <div class="bar"><h3>Külalised</h3>${btn('copy','Majutun ise','','link')}</div>
-   ${Array.from({length:q.count},(_,i)=>`<div class="row">${field(`${i+1}. Eesnimi`,'first'+i)}${field('Perenimi','last'+i)}<label class="check"><input type="checkbox" name="child${i}">Laps</label></div>`).join('')}
+   <label class="check"><input id="self" name="self" type="checkbox" checked>Majutun ise</label>
+   <div class="bar guest-header"><h3>Külalised</h3><strong id="guestCount" aria-live="polite"></strong></div>
+   <div id="guests" data-limit="${capacity(r)}">${Array.from({length:q.count},(_,i)=>guestFields(i)).join('')}</div>
+   <div class="row"><button id="addGuest" type="button" class="outline" data-do="addGuest">+ Lisa külaline</button><span id="limit"></span></div>
    <p>Vähemalt üks külaline peab olema täiskasvanu.</p></section>
-   <aside class="panel summary"><img src="${esc(photo(h))}" alt=""><h3>${esc(h.nimi)}</h3><p>${TU[r.t]}<br>${dates(q.a,q.b)}<br>${nights()}  · ${people(q.count)}</p><button>Kinnita broneering ${icon('arrow')}</button></aside></form>`;
+   <aside class="panel summary"><img src="${esc(photo(h))}" alt=""><h3>${esc(h.nimi)}</h3><p>${TU[r.t]}<br>${dates(q.a,q.b)} · ${stay()}<br><b id="guestTotal" aria-live="polite"></b></p><button>Kinnita broneering ${icon('arrow')}</button></aside></form>`;
 }
 const lookup=()=>`<form class="panel narrow" id="lookup"><h1>Minu broneering</h1><p>Sisesta broneerimisel kasutatud e-post ja kinnituses näidatud number.</p>${field('Broneeringu number','nr')}${field('E-post','email','','email','required maxlength="100"')}<button>Leia broneering</button></form>`;
 function receipt(b){
   if(!b)return lookup();
   const active=b.s==='aktiivne';
   return `<section class="panel narrow"><h1>Broneering on ${active?'kinnitatud':'tühistatud'}</h1>
-  <h2>${b.nr}</h2><p>${esc(hotel(b.h).nimi)} · ${TU[b.t]}<br>${dates(b.a,b.b)}</p><h3>Külalised</h3>${guests(b)}
+  <h2>${b.nr}</h2><p>${esc(hotel(b.h).nimi)} · ${TU[b.t]}<br>${dates(b.a,b.b)}</p><h3>${people(b.g.length)}</h3>${guests(b)}
   <p>Hoia number alles. Broneeringu leiad selles brauseris numbri ja e-posti järgi.</p><div class="row">${link('avaleht','Avalehele','button')}${active?btn('cancel','Tühista broneering','','danger'):''}</div></section>`;
 }
 
@@ -276,6 +324,7 @@ function render(top=true){
     (me()?link(owner?'haldus':'haldur',icon('building')+'Haldus','outline')+btn('logout','Logi välja','','link'):link('login',icon('building')+'Hotelliomanikule','outline'));
   $('main').className='wrap';
   $('main').innerHTML=view(page,id,r);
+  if($('#reserve'))updateGuests();
   $('#notice').hidden=true;
   if(top)scrollTo(0,0);
 }
@@ -295,9 +344,20 @@ function click(button){
     case 'clear':q.stars=[];q.services=[];render(false);break;
     case 'like':toggle(db.saved,id);save();render(false);break;
     case 'photo':$('#large').src=button.querySelector('img').src;break;
-    case 'copy':
-      $('[name=first0]').value=$('[name=first]').value;
-      $('[name=last0]').value=$('[name=last]').value;break;
+    case 'addGuest':
+      if(q.count<+$('#guests').dataset.limit){
+        $('#guests').insertAdjacentHTML('beforeend',guestFields(q.count));
+        updateGuests();
+        $('#guests .guest:last-child input').focus();
+      }break;
+    case 'dropGuest':{
+      if(q.count<=1)break;
+      const row=button.closest('.guest');
+      if(row===$('.guest'))$('#self').checked=false;
+      row.remove();
+      updateGuests();
+      break;
+    }
     case 'cancel':
       if(confirm('Kas tühistada broneering '+booking+'?')){
         db.br.find(b=>b.nr===booking).s='tuhistatud';save();render();
@@ -360,7 +420,7 @@ function enter(p){
 }
 async function submit(form){
   const f=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,k==='pass'?v:String(v).trim()]));
-  check(![...form.querySelectorAll('input[required]')].some(i=>!i.value.trim()),'Täida kõik kohustuslikud väljad.');
+  check(![...form.querySelectorAll('input[required]:enabled')].some(i=>!i.value.trim()),'Täida kõik kohustuslikud väljad.');
   if(f.email)f.email=f.email.toLowerCase();
   const p=db.p.find(p=>p.em===f.email);
   const [page,id,rid]=route();
@@ -375,7 +435,10 @@ async function submit(form){
       check(publicHotel(h)&&q.a>=day()&&q.b>q.a,'Kontrolli hotelli ja kuupäevi.');
       const r=free(h).find(r=>r.id===rid);
       check(r,'Tuba ei ole enam vaba. Vali uus tuba.');
-      const g=Array.from({length:q.count},(_,i)=>[f['first'+i],f['last'+i],+!!f['child'+i]]);
+      const g=all('.guest').map((row,i)=>i===0&&f.self
+        ? [f.first,f.last,0]
+        : [f['first'+i],f['last'+i],+!!f['child'+i]]);
+      check(g.length>=1&&g.length<=capacity(r),'Kontrolli külaliste arvu ja toa mahutavust.');
       check(g.some(t=>!t[2]),'Vähemalt üks külaline peab olema täiskasvanu.');
       const client=p||newPerson(f);
       booking='BR-'+new Date().getFullYear()+'-'+uid().slice(0,8).toUpperCase();
@@ -408,9 +471,19 @@ async function submit(form){
   }
 }
 async function change(el){
+  if(el.closest('#reserve')&&el.type==='checkbox')updateGuests();
   if(el.name==='a'&&el.value){
     const end=$('[name=b]');end.min=day(1,el.value+'T12:00');
     if(end.value<end.min)end.value=end.min;
+  }
+  if(el.name==='count'){
+    q.count=+el.value;
+    sessionStorage.setItem('oomaja.otsing',JSON.stringify(q));
+    if(['hotell','otsing'].includes(route()[0])&&el.form.checkValidity()){
+      syncSearch(el.form);
+      render(false);
+      $('[name=count]').focus({preventScroll:true});
+    }
   }
   if(el.closest('.results')&&el.type==='checkbox'){
     toggle(q[el.name],el.value);render(false);
@@ -427,13 +500,29 @@ async function run(action){
   busy=true;
   try{await action()}catch(e){message(e.message)}finally{busy=false}
 }
+function syncSearch(form){
+  const {a,b,count,city}=form.elements;
+  Object.assign(q,{a:a.value,b:b.value,count:+count.value});
+  if(city)q.city=city.value.trim();
+}
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-do]');
   if(b){e.preventDefault();run(()=>click(b))}
   const a=e.target.closest('a');
+  const form=$('#search');
+  if(form&&a&&/^#(hotell\/|broneeri\/|otsing$)/.test(a.hash)){
+    if(!form.reportValidity()){e.preventDefault();return}
+    syncSearch(form);
+    if(a.hash.startsWith('#broneeri/')&&!free(hotel(+route()[1])).some(r=>r.id===a.hash.split('/')[2])){
+      e.preventDefault();render(false);message('Valitud ajaks pole see tuba vaba. Vali uus tuba.');return;
+    }
+  }
   if(a&&a.hash===location.hash){e.preventDefault();render()}
 });
 document.addEventListener('submit',e=>{e.preventDefault();run(()=>submit(e.target))});
+document.addEventListener('input',e=>{
+  if(e.target.matches('#reserve [name=first],#reserve [name=last]'))showGuestName();
+});
 document.addEventListener('change',e=>run(()=>change(e.target)));
 window.addEventListener('hashchange',()=>render());
 window.addEventListener('storage',e=>{
