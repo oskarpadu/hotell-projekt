@@ -1,9 +1,21 @@
-<!DOCTYPE html>
-<html lang="et"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Hotellide platvorm - prototüüp</title>
-<link rel="stylesheet" href="style.css"></head><body>
-<header class="hd"><div class="bar"><b>🏨 Hotellide platvorm</b><nav id="nav"></nav></div></header>
-<main class="w" id="app"></main>
-<footer class="w mu"><p>Prototüüp. Andmed salvestatakse selle brauseri mällu. <a href="#" data-act="reset">Lähtesta näidisandmed</a></p></footer>
-<script src="script.js"></script></body></html>
+<!doctype html>
+<html lang="et">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Öömaja – hotellid Eestis</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="andmed.js"></script>
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <header><div class="wrap bar">
+    <a class="brand" href="#avaleht" aria-label="Öömaja avaleht"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 30V15L18 3l15 12v15H3Z"/><path fill="currentColor" stroke="none" d="M24 21a7 7 0 0 1-10-9 7.5 7.5 0 1 0 10 9Z"/><path d="m22 11 1 2 2 1-2 1-1 2-1-2-2-1 2-1Z" stroke-width="1"/></svg>Öömaja</a>
+    <nav></nav>
+  </div></header>
+  <main><noscript>Rakenduse kasutamiseks luba JavaScript.</noscript></main>
+  <footer><div class="wrap bar"><span>Öömaja · Õppeprojekt. Kasuta näidisandmeid. Andmed jäävad sellesse brauserisse.</span><button class="link" data-do="reset">Taasta algandmed</button></div></footer>
+  <div id="notice" role="alert" hidden></div>
+</body>
+</html>

@@ -1,71 +1,51 @@
-# Hotellide broneerimisteenuse vahendusplatvorm (1. etapp)
+# Öömaja
 
-Veebipõhine vahendusplatvorm, mis viib kokku majutust pakkuvad hotelliomanikud ja ööbimiskohti otsivad erakliendid. Projekt valmis Tartu Rakendusliku Kolledži (ITA24) esimese etapi ülesandena ajavahemikul **7.–18. detsember 2026**.
+[**Ava hotellide broneerimise prototüüp**](https://oskarpadu.github.io/hotell-projekt/) · [Figma kavand](https://www.figma.com/design/7W12k4ttDYTDA15faHrUyI/Hotell-project?node-id=0-1)
 
-## Lingid
+Tartu Rakendusliku Kolledži ITA24 õppeprojekt, 7.–18. detsember 2026. Rakendust saab ka oma arvutis käivitada. Laadi projekt ZIP-failina alla, paki lahti ja ava `index.html`. Hoia pildid ja teised failid samas kaustastruktuuris.
 
-* **Töötav prototüüp:** [lisa GitHub Pagesi link siia]
-* **Lo-fi kavand (Figma):** [Ava Figma kavand](https://www.figma.com/design/7W12k4ttDYTDA15faHrUyI/Hotell-project?node-id=0-1&t=r180B4bR5CaSLhiQ-1)
-* **Projekti dokumentatsioon:** [lisa dokumentatsiooni link või failinimi]
+## Proovi mõlemat rolli
 
-## Failid
+1. Vali **Hotelliomanikule** ja logi sisse eeltäidetud Mari Tamme kontoga. Vali **Lisa hotell**.
+2. Sisesta hotelli nimi, linn ja aadress. Lisa soovi korral teenused, lähedal asuvad kohad ja fotod. Sisesta toa number. Korruse määrad iga toa juures. Salvesta hotell.
+3. Logi välja. Otsi oma hotelli, vali kuupäevad ja külaliste arv, ava hotell ning vajuta **Broneeri**.
+4. Sisesta broneerija ja kõigi külaliste nimed ning märgi lapsed. Kinnita ja kirjuta number üles.
+5. Otsi broneeringut vaates **Minu broneering** numbri ja e-postiga. Pärast tühistamist on tuba jälle saadaval. Omaniku vaates jääb tühistatud kirje alles.
 
-* `index.html` – rakenduse struktuur ja põhivaated
-* `style.css` – kujundus (hele ja tume teema, kohandub mobiilivaatele)
-* `script.js` – otsingu, broneerimise, sisselogimise, omaniku vaate ja näidisandmete loogika
+## Näidiskontod
 
-## Mida prototüübis teha saab
+Kõigi näidiskontode parool on `parool123`.
 
-**Eraklient**
-* Otsida hotelle linna või nime, kuupäevade, külaliste arvu, tärnide ja teenuste järgi (`Wifi`, `Bassein`, `Saun`, `Pesupesemine`, `Kingapuhastus`, `Hommikusöök`).
-* Vaadata hotelli kirjeldust, teenuseid, lähedal asuvaid kohti ja valitud kuupäevadel vabu toatüüpe.
-* Teha broneeringu ilma kontot loomata, sisestades broneerija andmed, külaliste nimed ja lapse märked (vähemalt üks külaline peab olema täiskasvanu).
-* Näha broneeringu numbri ja kokkuvõttega kinnitusvaadet ning broneeringu soovi korral kohe tühistada.
-
-**Hotelli omanik**
-* Registreerida uue omaniku (ettevõte või FIE) koos unikaalse registrikoodi ja esimese administraatoriga.
-* Logida sisse; kui inimene on seotud mitme omanikuga, valida pärast sisselogimist, millise omaniku all tegutseda.
-* Vaadata oma omaniku hotelle ja nendega seotud broneeringuid.
-* Administraatorina lisada uusi hotelle (asukoht, tärnid, kirjeldus, teenused, läheduses olevad kohad, korrused ja toad koos mugavustega) ning uusi kasutajaid (sama e-posti olemasolul ei looda inimesest topeltkirjet).
-
-**Näidisandmed**
-* 3 omanikku: Merepõik Hotellid OÜ, Peeter Saar FIE, Saare Puhkemajad OÜ
-* 4 hotelli: Hotell Merepõik (Tallinn), Pärnu Rannahotell (Pärnu), Emajõe Külalistemaja (Tartu), Saaremaa Puhkemaja (Kuressaare)
-* 5 toatüüpi, 6 hotelli teenust, 6 toa mugavust ja 5 näidisbroneeringut
-
-## Testimine
-
-Ava GitHub Pagesi link brauseris või ava lokaalselt fail `index.html`. Andmed salvestuvad brauseri mällu (`localStorage`) – kui soovid algandmed taastada, vajuta lehe jaluses lingile **Lähtesta näidisandmed**.
-
-Omaniku vaate testimiseks saad kasutada järgmisi näidiskasutajaid. Kõigi näidiskasutajate parool on **`parool123`** (vorm on eeltäidetud Mari Tamme andmetega).
-
-| E-post | Omanik ja roll |
+| E-post | Õigused |
 | --- | --- |
-| `mari.tamm@example.com` | Merepõik Hotellid OÜ – administraator |
-| `jaan.kask@example.com` | Merepõik Hotellid OÜ – tavakasutaja |
-| `liisa.magi@example.com` | Merepõik Hotellid OÜ – tavakasutaja; Peeter Saar FIE – administraator |
-| `peeter.saar@example.com` | Peeter Saar FIE – administraator |
-| `andres.pold@example.com` | Saare Puhkemajad OÜ – administraator |
+| mari.tamm@example.com | Merepõik Hotellid OÜ administraator |
+| jaan.kask@example.com | Merepõik Hotellid OÜ tavakasutaja |
+| liisa.magi@example.com | Merepõik Hotellid OÜ tavakasutaja ja Peeter Saar FIE administraator |
+| peeter.saar@example.com | Peeter Saar FIE administraator |
+| andres.pold@example.com | Saare Puhkemajad OÜ administraator |
+| kati.kuusk@example.com | Platvormi haldur |
 
-*Märkus:* Liisa Mägi näitab mitme omaniku loogikat – üks inimene on andmebaasis ainult ühe korra, kuid võib töötada mitme omaniku juures.
+## Tehniline kirjeldus
 
-## 1. etapi piirangud
+- `index.html` ja `style.css` määravad paigutuse. `andmed.js` sisaldab 3 omanikku, 4 hotelli, 21 tuba ja 5 broneeringut. `script.js` juhib vaateid ja kontrollib vorme.
+- Sama e-postiga isikule saab anda mitme omaniku juures eri rollid. Omanikule peab jääma vähemalt üks administraator.
+- Klient valib toatüübi. Programm seob broneeringu ühe sobiva toaga kogu peatumise ajaks. Lahkumispäeval saab järgmine klient sisse kolida.
+- **Kasuta ainult väljamõeldud andmeid ja testparoole.** Andmed paiknevad selle brauseri kohalikus mälus. GitHub Pagesi ja kohaliku faili andmed on eraldi. Rollid on näitlikud, puuduvad serveripoolne ligipääsukontroll, ühine andmebaas, maksed ja e-kirjad. Jaluses saab algandmed taastada.
+- ER-diagramm, MySQL-i skript ja dokumentatsioon kuuluvad eraldi esituspaketti. SQL-skript ei käivitu brauseris.
 
-* Prototüüp hoiab andmeid brauseri mälus ega ole veel päris MySQL/MariaDB andmebaasiga ühendatud.
-* Hotellipiltide asemel kuvatakse kohatäited (`Pilt` / `Pildid`), piltide üleslaadimist veel pole.
-* Puuduvad olemasoleva hotelli ja toa muutmine/kustutamine, kasutaja rolli muutmine/eemaldamine, broneeringu hilisem otsimine numbri ja e-postiga ning platvormi halduri vaade.
+## Meeskond
 
-## Andmebaas (`hotellid.sql`)
+Oskar Padu koostas kasutajalood, ER-diagrammi, SQL-skripti ja prototüübi. Karl Padu vaatas üle kasutajalood ning koostas Trello tööplaani, Lean Canvase, persoonad, Figma kavandi ja dokumentatsiooni põhiosa.
 
-Andmebaasi skeem koosneb **16 tabelist** ja on loodud MySQL 8 / MariaDB 10.2+ jaoks (`InnoDB`, `utf8mb4`).
+## Näidisfotod
 
-1. Loo phpMyAdminis tühi andmebaas ja vali see.
-2. Impordi fail `hotellid.sql` [lisa asukoht, nt "käesolevast repost" või "esitatud dokumentatsiooni lisast"].
-3. Skripti võib käivitada mitu korda järjest, sest see kustutab enne uute tabelite loomist vanad tabelid.
+Fotod on illustratiivsed. [Unsplashi litsents](https://unsplash.com/license).
 
-Kõigi näidiskasutajate parool SQL-andmebaasis on `parool123`.
-
-## Meeskond ja tööjaotus
-
-* **Oskar Padu** – kasutajalood, andmebaasi ER-diagramm, SQL-skript koos algandmetega ja esimene töötav prototüüp.
-* **Karl Padu** – kasutajalugude ülevaatamine ja parandused, Trello tööplaan, Lean Canvas, persoonad, Figma lo-fi kavand ja dokumentatsiooni põhiosa.
+- [taust.jpg](https://images.unsplash.com/photo-1445019980597-93fa8acb246c)
+- [merepoik_1.jpg](https://images.unsplash.com/photo-1566665797739-1674de7a421a)
+- [merepoik_2.jpg](https://images.unsplash.com/photo-1611892440504-42a792e24d32)
+- [parnu_1.jpg](https://images.unsplash.com/photo-1566073771259-6a8506099945)
+- [parnu_2.jpg](https://images.unsplash.com/photo-1571896349842-33c89424de2d)
+- [emajoe_1.jpg](https://images.unsplash.com/photo-1540518614846-7eded433c457)
+- [saaremaa_1.jpg](https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8)
+- [tuba.jpg](https://images.unsplash.com/photo-1618773928121-c32242e63f39)
